@@ -1,6 +1,8 @@
+//! \note Snyggt jobbat!
 #include <stdlib.h> // For rand and srand.
 #include <time.h>   // For time.
 
+//! @note Sortera manuellt.
 #include "driver/serial/interface.h"
 #include "ml/linreg/linreg.h"
 #include "driver/serial/interface.h"
@@ -124,6 +126,9 @@ bool LinReg::trainWithNoEpoch(double learningRate) noexcept
     if ((0.0 >= learningRate)) { return false;}
 
     const double lr0     = learningRate; // spara start-lr
+
+    //! \note Markera dessa constexpr (i stället för const) för att undvika att de tar minnesplats.
+    //!       constexpr fungerar ungefär som makron i C och fungerar utmärkt för hardkodade värden.
     const double decay   = 0.01;         // hur snabbt lr minskar per epoch
     const double minLR   = 1e-5;         // golv för lr
 
@@ -156,6 +161,7 @@ bool LinReg::trainWithNoEpoch(double learningRate) noexcept
         // Save epochs used.
         myEpochsUsed++;
 
+        //! \note Snyggt jobbat med denna algoritm. :)
         // uppdatera lr enligt 1/(1 + decay * t), men klipp mot minLR
         learningRate = lr0 / (1.0 + decay * static_cast<double>(myEpochsUsed));
         if (learningRate < minLR) { learningRate = minLR; }
@@ -167,7 +173,9 @@ bool LinReg::trainWithNoEpoch(double learningRate) noexcept
 //--------------------------------------------------------------------------------//
 bool LinReg::isPredictDone() const noexcept
 {
+    //! \note Snyggt att ni använder constexpr här.
     constexpr double tol = 1e-4;
+
     for (size_t i{}; i < myTrainSetCount; ++i)
     {
         if (dabs(myPredVector[i] - myTrainOutput[i]) > tol)
@@ -180,17 +188,19 @@ bool LinReg::isPredictDone() const noexcept
 //--------------------------------------------------------------------------------//
 int LinReg::getEpochsUsed() const noexcept 
 {
+    //! \note Det räcker att skriva return 0U == myEpochsUsed ? myEpochCount : myEpochsUsed.
     if (myEpochsUsed == 0)
     { 
         return myEpochCount;
     } 
     return myEpochsUsed;
 }
+
 //--------------------------------------------------------------------------------//
 double LinReg::getBias() const noexcept {return myBias; }
+
 //--------------------------------------------------------------------------------//
 double LinReg::getWeight() const noexcept {return myWeight; }
 
 } //namespace linreg
 } //namespace ml
-

@@ -1,3 +1,5 @@
+//! \note Bra jobbat även här! Det enda jag kan klaga på är att vissa kommentarer är out of date
+//!       eller överflödiga. En del tog jag bort, men en del beskriver det gamla systemet.
 /**
  * @brief Demonstration of GPIO device drivers in C++:
  * 
@@ -15,6 +17,8 @@
 #include "driver/atmega328p/serial.h"
 #include "driver/atmega328p/timer.h"
 #include "driver/atmega328p/watchdog.h"
+
+//! \note Sortera headerfilerna manuellt.
 #include "target/system.h"
 #include "ml/linreg/linreg.h"
 
@@ -40,6 +44,7 @@ void buttonCallback() noexcept { mySys->handleButtonInterrupt(); }
  */
 void debounceTimerCallback() noexcept { mySys->handleDebounceTimerInterrupt(); }
 
+//! \note Denna kommentar är out of data.
 /**
  * @brief Callback for the toggle timer.
  * 
@@ -47,12 +52,9 @@ void debounceTimerCallback() noexcept { mySys->handleDebounceTimerInterrupt(); }
  */
 void predictTimerCallback() noexcept { mySys->handlepredictTimerInterrupt(); }
 
+//! \note Denna funktion kan markeras noexcept.
 constexpr int round(const double number)
 {
-    // Case 1: number = 2.7 => we cast 2.7 + 0.5 to int => 3.2 is converted to 3.
-    // Case 2: number = 2.3 => we cast 2.3 + 0.5 to int => 2.8 is converted to 2.
-    // Case 3: number = -4.7 => we cast -4.7 - 0.5 to int => -5.2 is converted to -5.
-    // Case 4: number = -4.2 => we cast -4.2 - 0.5 to int => -4.7 is converted to -4.
     return 0.0 <= number ? static_cast<int>(number + 0.5) : static_cast<int>(number - 0.5);
 }
 
@@ -62,7 +64,8 @@ constexpr int round(const double number)
  * @param[in] linreg Linear regression model to predict with.
  * @param[in] inputData Input data to predict with.
  */
-void printPredictions(const ml::linreg::Interface& linReg, const container::Vector<double>& inputData) noexcept
+void printPredictions(const ml::linreg::Interface& linReg, 
+                      const container::Vector<double>& inputData) noexcept
 {
     // Terminate the function if no input data is provided.
     if (inputData.empty())
@@ -71,6 +74,7 @@ void printPredictions(const ml::linreg::Interface& linReg, const container::Vect
         return;
     }
     serial.printf("--------------------------------------------------------------------------------\n");
+
     // Perform prediction with each input value, print the result in the terminal.
     for (const auto& input : inputData)
     {
@@ -92,16 +96,16 @@ void printPredictions(const ml::linreg::Interface& linReg, const container::Vect
 int main()
 {
     serial.setEnabled(true);
-    
-    serial.printf("Hello there!");
         
-    // Learingrate for the training.
+    // Learning rate for the training.
     constexpr double learningRate{0.225};
     constexpr uint8_t sensorPin{16U};
+
     // The data we want to train our model with.
     const container::Vector<double> trainInput{0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0};
     const container::Vector<double> trainOutput{-50.0, -40.0, -30.0, -20.0, -10.0, 0.0, 10.0, 20.0, 30.0, 40.0, 50.0};
 
+    //! \note Menar du "Call the constructor" eller bara "Create a linear regression model"?
     // The constructor.
     ml::linreg::LinReg linReg{trainInput, trainOutput, serial};
 
@@ -111,13 +115,6 @@ int main()
     }
     serial.printf("Training finished!\n");
     printPredictions(linReg, trainInput);
-    // Gällande ADC:
-    // read returnerar ett värde mellan 0 - 1023.
-    // dutyCycle returnerar ett värde mellan 0.0 - 1.0 (den tar ADC-värdet / 1023.0).
-    // inputVoltage tar duty_cycle * spänningen, så den returnerar motsvarande värde mellan 0 - 5 V.
-
-    serial.printf("Hello, Jobo!\n");
-    // Skapa och träna LinReg-modellen här.
 
     // Initialize the GPIO devices.
     Gpio led{9U, Gpio::Direction::Output};
@@ -137,8 +134,8 @@ int main()
     auto& adc{Adc::getInstance()};
 
     // Initialize the system with the given hardware.
-    // Skicka med din LinReg-modell till system-klassen, där i körs prediktion etc.
-    target::System system{led, button, debounceTimer, predictTimer, serial, watchdog, eeprom, adc, linReg, sensorPin};
+    target::System system{led, button, debounceTimer, predictTimer, serial, 
+                          watchdog, eeprom, adc, linReg, sensorPin};
     mySys = &system;
 
     // Run the system perpetually on the target MCU.

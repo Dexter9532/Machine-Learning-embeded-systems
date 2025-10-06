@@ -1,3 +1,5 @@
+//! \note Bra även här! Temperaturen predikteras dock inte i handlepredictTimerInterrupt.
+//!       Se till att lägga till det (jag lade till ett förslag på hur det kan göras).
 /**
  * @brief Generic system implementation details for an MCU with configurable hardware devices.
  */
@@ -9,6 +11,8 @@
 #include "driver/serial/interface.h"
 #include "driver/timer/interface.h"
 #include "driver/watchdog/interface.h"
+
+//! \note target/system bör inkluderas efter ml/linreg/interface.h.
 #include "target/system.h"
 #include "ml/linreg/interface.h"
 
@@ -16,15 +20,12 @@ namespace target
 {
 namespace
 {
-constexpr int round(const double number)
+constexpr int round(const double number) noexcept
 {
-    // Case 1: number = 2.7 => we cast 2.7 + 0.5 to int => 3.2 is converted to 3.
-    // Case 2: number = 2.3 => we cast 2.3 + 0.5 to int => 2.8 is converted to 2.
-    // Case 3: number = -4.7 => we cast -4.7 - 0.5 to int => -5.2 is converted to -5.
-    // Case 4: number = -4.2 => we cast -4.2 - 0.5 to int => -4.7 is converted to -4.
     return 0.0 <= number ? static_cast<int>(number + 0.5) : static_cast<int>(number - 0.5);
 }
 } // namespace
+
 /**
  * @brief Structure of LED state parameters.
  */
@@ -95,8 +96,13 @@ void System::handleDebounceTimerInterrupt() noexcept
 // -----------------------------------------------------------------------------
 void System::handlepredictTimerInterrupt() noexcept 
 {
-    // Prediktera temperaturen och skriv ut här.
-    // Timern startar om sig själv, så tänk inte på det. 
+    //! \remark Temperaturen predikteras inte när timern löpte ut!
+    //!         Lägg förslagsvis till följande i systemet:
+#ifdef SUGGESTION
+    const auto inputVoltage{myAdc.inputVoltage(mySensorPin)};
+    const auto prediction{myLinReg.predict(inputVoltage)};
+    mySerial.printf("The temperature is: %d \n", round(prediction));
+#endif
 }
 
 // -----------------------------------------------------------------------------
@@ -114,10 +120,6 @@ void System::run() noexcept
 void System::handleButtonPressed() noexcept
 {
     mySerial.printf("Button pressed!\n");
-
-    // Läs av ADC, prediktera temperaturen och skriv ut den.
-    // Nollställ också 60-sekunderstimern.
-
     const auto inputVoltage{myAdc.inputVoltage(mySensorPin)};
     const auto prediction{myLinReg.predict(inputVoltage)};
     

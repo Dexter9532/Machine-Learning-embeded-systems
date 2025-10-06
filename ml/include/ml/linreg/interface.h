@@ -1,7 +1,16 @@
+//! 
+//! \note Bra interface. 
+//!
+//!       En kommentar gällande noxcept för virtuella metoder; markera dessa noexcept endast om
+//!       ni vill enforca/påtvinga att samtliga underklasser inte ska kunna kasta undantag.
+//!
+//!       I detta fall, då koden är för ett inbyggt system (där undantag är ovanligt och oftast inaktiverat)
+//!       kan ni markera metoderna noexcept. Men om detta interface exempelvis ska användas för "vanliga" 
+//!       applikationer med mera bör ni inte göra det. Jag personligen hade enbart lagt till noexcept 
+//!       för interfaces gjorda för drivers.
 /**
  * @brief Interface for linear regression algorithms.
  */
-
 namespace ml 
 { 
 namespace linreg
