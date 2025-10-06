@@ -24,6 +24,7 @@ class TimerInterface;
 class WatchdogInterface;
 } // namespace driver
 
+//! \note Snyggg!
 namespace ml
 {
 namespace linreg
@@ -35,6 +36,7 @@ class Interface;
 
 namespace target
 {
+//! \note Denna kommentar är out of data (toggles an LED?).
 /**
  * @brief Generic system for an MCU with configurable hardware devices.
  * 
@@ -55,6 +57,7 @@ namespace target
 class System final
 {
 public:
+    //! \note Grymt!
     /**
      * @brief Create a new system.
      *     
@@ -154,6 +157,8 @@ private:
     /** Linear regression model for temperature prediction. */
     ml::linreg::Interface& myLinReg;
 
+    //! \note Kommentar fattas; kanske detta hade passat.
+    /** Temperature sensor pin to use in conjunction with the linear regression model. */
     const uint8_t mySensorPin;
 };
 } // namespace target
