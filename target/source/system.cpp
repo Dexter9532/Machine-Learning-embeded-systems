@@ -95,8 +95,10 @@ void System::handleDebounceTimerInterrupt() noexcept
 // -----------------------------------------------------------------------------
 void System::handlepredictTimerInterrupt() noexcept 
 {
-    // Prediktera temperaturen och skriv ut här.
-    // Timern startar om sig själv, så tänk inte på det. 
+    const auto inputVoltage{myAdc.inputVoltage(mySensorPin)};
+    const auto prediction{myLinReg.predict(inputVoltage)};
+
+    mySerial.printf("The temperature is: %d \n", round(prediction));
 }
 
 // -----------------------------------------------------------------------------
